@@ -86,7 +86,7 @@ class MyAudioHandler extends BaseAudioHandler with GetxServiceMixin {
     _notifyAudioHandlerAboutPlaybackEvents();
     _listenToPlaybackForNextSong();
     _listenForSequenceStateChanges();
-    final appPrefsBox = Hive.box("appPrefs");
+    final appPrefsBox = Hive.box("AppPrefs");
     _player
         .setSkipSilenceEnabled(appPrefsBox.get("skipSilenceEnabled") ?? false);
     loopModeEnabled = appPrefsBox.get("isLoopModeEnabled") ?? false;
@@ -852,11 +852,17 @@ class MyAudioHandler extends BaseAudioHandler with GetxServiceMixin {
       }
 
       if (streamInfo == null) {
-        final token = RootIsolateToken.instance;
-        final streamInfoJson =
-            await Isolate.run(() => getStreamInfo(songId, token));
-        streamInfo = HMStreamingData.fromJson(streamInfoJson);
-        if (streamInfo.playable) songsUrlCacheBox.put(songId, streamInfoJson);
+        try {
+          final token = RootIsolateToken.instance;
+          final streamInfoJson = await Isolate.run(
+            () => getStreamInfo(songId, token),
+          ).timeout(const Duration(seconds: 25));
+          streamInfo = HMStreamingData.fromJson(streamInfoJson);
+          if (streamInfo.playable) songsUrlCacheBox.put(songId, streamInfoJson);
+        } catch (e) {
+          printERROR("Failed to fetch stream info for $songId: $e");
+          return HMStreamingData(playable: false, statusMSG: "networkError");
+        }
       }
 
       streamInfo.setQualityIndex(qualityIndex as int);

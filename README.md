@@ -4,6 +4,11 @@
 
 </div>
 
+## Unofficial Continuation
+This fork contains the next unofficial update of Harmony Music.
+The original last official code is available for reference at
+<https://github.com/anandnet/Harmony-Music>.
+
 <img src="https://github.com/anandnet/Harmony-Music/blob/main/cover.png" width="1200" >
 
 # Harmony Music

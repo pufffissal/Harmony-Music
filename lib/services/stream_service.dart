@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 
@@ -10,9 +11,11 @@ class StreamProvider {
 
   static Future<StreamProvider> fetch(String videoId) async {
     final yt = YoutubeExplode();
-    
+
     try {
-      final res = await yt.videos.streamsClient.getManifest(videoId);
+      final res = await yt.videos.streamsClient
+          .getManifest(videoId)
+          .timeout(const Duration(seconds: 20));
       final audio = res.audioOnly;
       return StreamProvider(
           playable: true,
@@ -60,6 +63,13 @@ class StreamProvider {
           statusMSG: "Unknown error occurred",
         );
       }
+    } on TimeoutException {
+      return StreamProvider(
+        playable: false,
+        statusMSG: "networkError",
+      );
+    } finally {
+      yt.close();
     }
   }
 
