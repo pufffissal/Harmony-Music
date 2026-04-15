@@ -1,6 +1,6 @@
 <div align="center">
 
-# ❗**This repository is no longer maintained.**
+# ❗**This repository is no longer maintained. This is an unofficial continued fork of the main repository**
 
 </div>
 
